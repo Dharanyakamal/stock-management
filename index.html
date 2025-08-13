@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>stock management</title>
+     <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #004d40;
+      color: white;
+      padding: 20px;
+    }
+    .container {
+      background: #00695c;
+      padding: 20px;
+      border-radius: 8px;
+      max-width: 500px;
+      margin: auto;
+    }
+    input, textarea, button {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 4px;
+      border: none;
+    }
+    button {
+      background: #26a69a;
+      color: white;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+      background: white;
+      color: black;
+    }
+    th, td {
+      border: 1px solid black;
+      padding: 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+    <div id="loginSection" class="container">
+  <h2>Login</h2>
+  <input type="text" id="username" placeholder="Username">
+  <input type="password" id="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+<div id="productSection" class="container" style="display:none;">
+  <h2>Product Entry</h2>
+  <input type="text" id="productName" placeholder="Product Name">
+  <input type="number" id="price" placeholder="Price">
+  <input type="number" id="stock" placeholder="Stock Quantity">
+  <textarea id="description" placeholder="Description"></textarea>
+  <button onclick="addProduct()">Add Product</button>
+<script>
+function login() {
+  let username = document.getElementById("username").value.trim();
+  let password = document.getElementById("password").value.trim();
+
+  if(username === "admin" && password === "admin@123") {
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("productSection").style.display = "block";
+    loadProducts();
+  } else {
+    alert("Invalid credentials");
+  }
+}
+function addProduct() {
+  let name = document.getElementById("productName").value.trim();
+  let price = document.getElementById("price").value.trim();
+  let stock = document.getElementById("stock").value.trim();
+  let description = document.getElementById("description").value.trim();
+
+  if(name === "" || price === "" || stock === "" || description === "") {
+    alert("All fields are required!");
+    return;
+  }
+  if(price <= 0 || stock < 0) {
+    alert("Price must be > 0 and stock must be >= 0");
+    return;
+  }
+  let product = { name, price, stock, description };
+  
+  let products = JSON.parse(localStorage.getItem("products")) || [];
+  products.push(product);
+  localStorage.setItem("products", JSON.stringify(products));
+
+  document.getElementById("productName").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("stock").value = "";
+  document.getElementById("description").value = "";
+
+  loadProducts();
+}
+
+function loadProducts() {
+  let products = JSON.parse(localStorage.getItem("products")) || [];
+  let tableBody = document.querySelector("#productTable tbody");
+  tableBody.innerHTML = "";
+
+  products.forEach(p => {
+    let row = `<tr>
+      <td>${p.name}</td>
+      <td>${p.price}</td>
+      <td>${p.stock}</td>
+      <td>${p.description}</td>
+    </tr>`;
+    tableBody.innerHTML += row;
+  });
+}
+</script>
+
+</body>
+</html>
